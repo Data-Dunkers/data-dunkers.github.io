@@ -21,6 +21,10 @@
 * [Data and AI Activities](https://docs.google.com/document/d/1cVgwECTcj5uXPlr5fh9jdnNuq_T_Q39UEnok5kho564/edit?usp=sharing)
 * [Data and AI in Career Explorer](https://datadunkers.ca/students/DD-data-ai-mindmap.html)
 
+## Feedback Survey
+
+[Data Dunkers Event Feedback Survey](https://forms.cloud.microsoft/r/nxUxbdiM8N)
+
 ## Extra Challenges
 
 These will open in Colab and require a Google account.
