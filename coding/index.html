@@ -53,7 +53,6 @@
 
     header,
     .text-cell,
-    .dataset-panel,
     .code-cell,
     textarea,
     button {
@@ -66,8 +65,7 @@
     }
 
     header,
-    .text-cell,
-    .dataset-panel {
+    .text-cell {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -115,30 +113,6 @@
       color: var(--orange);
     }
 
-    .dataset-panel label {
-      display: block;
-      margin-bottom: 6px;
-      font-weight: 650;
-    }
-
-    .url-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    input[type="url"] {
-      flex: 1 1 440px;
-      min-width: 0;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: var(--panel-alt);
-      color: var(--text);
-      font: inherit;
-    }
-
-    input[type="url"]:focus,
     textarea:focus-visible {
       outline: 2px solid var(--orange);
       outline-offset: -2px;
@@ -165,7 +139,6 @@
       opacity: 0.55;
     }
 
-    .hint,
     #runtime-status {
       margin: 8px 0 0;
       color: var(--muted);
@@ -322,8 +295,7 @@
       }
 
       header,
-      .text-cell,
-      .dataset-panel {
+      .text-cell {
         padding: 18px;
       }
     }
@@ -337,23 +309,15 @@
       <p id="runtime-status" role="status" aria-live="polite">Starting Python…</p>
     </header>
 
-    <section class="dataset-panel" aria-labelledby="dataset-heading">
-      <h2 id="dataset-heading">Choose your dataset</h2>
-      <p>Use a link such as <code>?csv=https%3A%2F%2Fexample.org%2Fshots.csv</code> to open this notebook with an event's CSV.</p>
-      <label for="csv-url">CSV URL</label>
-      <div class="url-controls">
-        <input id="csv-url" type="url" autocomplete="url" spellcheck="false">
-        <button id="apply-url" type="button">Apply URL</button>
-      </div>
-    </section>
-
     <section class="text-cell">
       <p>This notebook analyzes data collected with the <a href="https://docs.google.com/forms/d/e/1FAIpQLSelzxCWO-h65ak6_DGDZpmix0QqWyxRRZYo2-O3eq8ho1IuBw/viewform">Data Dunkers shot form</a>. Run each code cell with its button. You can edit the code, and variables from earlier cells stay available to later cells.</p>
     </section>
 
     <div class="code-cell">
       <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
-      <textarea aria-label="Load the CSV dataset" spellcheck="false" rows="8">import pandas as pd
+      <textarea aria-label="Load the CSV dataset" spellcheck="false" rows="8">csv_url = ''
+
+import pandas as pd
 import plotly.express as px
 
 df = pd.read_csv(csv_url)
@@ -427,8 +391,6 @@ my_data</textarea>
   </main>
 
   <script>
-    const defaultCsvUrl = "https://docs.google.com/spreadsheets/d/1oHcF6kq-aR99WF_nQBK4coU8Bjnw1W-NT7ySC1NNhz8/export?format=csv";
-    const csvInput = document.getElementById("csv-url");
     const status = document.getElementById("runtime-status");
     const runButtons = Array.from(document.querySelectorAll(".run-cell"));
     let pyodide;
@@ -436,8 +398,12 @@ my_data</textarea>
     let errorChunks = [];
     let isRunning = false;
 
-    csvInput.value = new URLSearchParams(window.location.search).get("csv") || defaultCsvUrl;
-
+    const csvParam = (new URLSearchParams(window.location.search).get("csv") || "").trim();
+    if (/^https?:\/\//i.test(csvParam)) {
+      const pythonString = "'" + csvParam.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/[\r\n]/g, "") + "'";
+      const firstCell = document.querySelector(".code-cell textarea");
+      firstCell.value = firstCell.value.replace("csv_url = ''", () => "csv_url = " + pythonString);
+    }
     function setStatus(message) {
       status.textContent = message;
     }
@@ -456,31 +422,6 @@ my_data</textarea>
         value.destroy();
       }
     }
-
-    async function applyCsvUrl() {
-      const value = csvInput.value.trim();
-      let parsedUrl;
-      try {
-        parsedUrl = new URL(value);
-      } catch {
-        setStatus("Enter a valid CSV URL.");
-        return;
-      }
-      if (parsedUrl.protocol !== "https:" && parsedUrl.protocol !== "http:") {
-        setStatus("CSV URLs must use HTTP or HTTPS.");
-        return;
-      }
-
-      const pageUrl = new URL(window.location.href);
-      pageUrl.searchParams.set("csv", value);
-      window.history.replaceState(null, "", pageUrl);
-      if (pyodide) {
-        pyodide.globals.set("csv_url", value);
-      }
-      setStatus("CSV URL applied. Run the first code cell to load this dataset.");
-    }
-
-    document.getElementById("apply-url").addEventListener("click", applyCsvUrl);
 
     async function renderResult(output, result) {
       if (!pyodide || result === undefined) {
@@ -648,7 +589,6 @@ my_data</textarea>
       try {
         setStatus("Loading Python runtime…");
         pyodide = await loadPyodide();
-        pyodide.globals.set("csv_url", csvInput.value.trim());
         setStatus("Loading pandas and Plotly…");
         await pyodide.loadPackage(["pandas", "micropip", "pyodide-http"]);
         await pyodide.runPythonAsync("import micropip\nawait micropip.install('plotly')");
