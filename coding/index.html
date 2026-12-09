@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore Data Dunkers shot data with Python, pandas, and Plotly Express.">
+  <title>Data Dunkers - Shots Analysis</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --blue: #0076ce;
+      --blue-light: #4fa8ef;
+      --orange: #f58426;
+      --orange-dark: #d96b0f;
+      --bg: #0a111d;
+      --panel: #121c2e;
+      --panel-alt: #0e1726;
+      --border: #263752;
+      --text: #e6edf7;
+      --muted: #9fb0c7;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      font-synthesis: none;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      line-height: 1.6;
+      background: var(--bg);
+      transition: background 0.6s ease;
+    }
+
+    body.loading {
+      --bg: #000;
+      --panel: #0b0b0b;
+      --panel-alt: #050505;
+      --border: #222;
+      --blue: #3a3a3a;
+      --blue-light: #8a8a8a;
+      --orange: #555;
+      --text: #b5b5b5;
+      --muted: #777;
+    }
+
+    header,
+    .text-cell,
+    .dataset-panel,
+    .code-cell,
+    textarea,
+    button {
+      transition: background-color 0.6s ease, border-color 0.6s ease, color 0.6s ease;
+    }
+
+    main {
+      width: min(940px, calc(100% - 32px));
+      margin: 32px auto 64px;
+    }
+
+    header,
+    .text-cell,
+    .dataset-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px 26px;
+      margin: 16px 0;
+    }
+
+    header {
+      border-top: 5px solid var(--orange);
+    }
+
+    h1,
+    h2 {
+      color: #fff;
+    }
+
+    code {
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--panel-alt);
+      color: var(--orange);
+    }
+
+    h1,
+    h2,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 8px;
+      font-size: clamp(1.7rem, 5vw, 2.4rem);
+    }
+
+    h2 {
+      margin-bottom: 8px;
+      font-size: 1.25rem;
+    }
+
+    a {
+      color: var(--blue-light);
+    }
+
+    a:hover {
+      color: var(--orange);
+    }
+
+    .dataset-panel label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 650;
+    }
+
+    .url-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    input[type="url"] {
+      flex: 1 1 440px;
+      min-width: 0;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--panel-alt);
+      color: var(--text);
+      font: inherit;
+    }
+
+    input[type="url"]:focus,
+    textarea:focus-visible {
+      outline: 2px solid var(--orange);
+      outline-offset: -2px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 6px;
+      padding: 10px 15px;
+      color: #fff;
+      background: var(--blue);
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--orange);
+      color: #111;
+    }
+
+    button:disabled {
+      cursor: wait;
+      opacity: 0.55;
+    }
+
+    .hint,
+    #runtime-status {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    #runtime-status {
+      min-height: 1.5em;
+      color: var(--orange);
+      font-weight: 600;
+    }
+
+    .code-cell {
+      overflow: hidden;
+      margin: 16px 0 24px;
+      border: 1px solid var(--blue);
+      border-radius: 10px;
+      background: var(--panel-alt);
+    }
+
+    .cell-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .cell-toolbar button {
+      padding: 6px 12px;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 100px;
+      padding: 14px;
+      resize: none;
+      overflow: hidden;
+      border: 0;
+      outline: 0;
+      background: var(--panel-alt);
+      color: var(--text);
+      font: 0.94rem/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+      tab-size: 4;
+    }
+
+    .cell-output {
+      min-height: 12px;
+      overflow-x: auto;
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .cell-output:empty {
+      display: none;
+    }
+
+    .cell-output pre {
+      margin: 0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: 0.9rem/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    .cell-output .error {
+      color: #ff7b72;
+    }
+
+    .cell-output .dataframe {
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    .cell-output .dataframe th,
+    .cell-output .dataframe td {
+      padding: 6px 9px;
+      border: 1px solid var(--border);
+      text-align: right;
+    }
+
+    .cell-output .dataframe th {
+      background: var(--panel);
+      color: var(--blue-light);
+    }
+
+    footer {
+      padding: 18px 4px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (max-width: 600px) {
+      main {
+        width: min(100% - 20px, 940px);
+        margin-top: 12px;
+      }
+
+      header,
+      .text-cell,
+      .dataset-panel {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body class="loading">
+  <main>
+    <header>
+      <h1>Data Dunkers Analysis - Shots</h1>
+      <p>Explore your shot data with Python, pandas, and Plotly.</p>
+      <p id="runtime-status" role="status" aria-live="polite">Starting Python…</p>
+    </header>
+
+    <section class="dataset-panel" aria-labelledby="dataset-heading">
+      <h2 id="dataset-heading">Choose your dataset</h2>
+      <p>Use a link such as <code>?csv=https%3A%2F%2Fexample.org%2Fshots.csv</code> to open this notebook with an event's CSV.</p>
+      <label for="csv-url">CSV URL</label>
+      <div class="url-controls">
+        <input id="csv-url" type="url" autocomplete="url" spellcheck="false">
+        <button id="apply-url" type="button">Apply URL</button>
+      </div>
+    </section>
+
+    <section class="text-cell">
+      <p>This notebook analyzes data collected with the <a href="https://docs.google.com/forms/d/e/1FAIpQLSelzxCWO-h65ak6_DGDZpmix0QqWyxRRZYo2-O3eq8ho1IuBw/viewform">Data Dunkers shot form</a>. Run each code cell with its button. You can edit the code, and variables from earlier cells stay available to later cells.</p>
+    </section>
+
+    <div class="code-cell">
+      <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
+      <textarea aria-label="Load the CSV dataset" spellcheck="false" rows="8">import pandas as pd
+import plotly.express as px
+from pyodide.http import pyfetch
+from io import StringIO
+
+response = await pyfetch(csv_url)
+if not response.ok:
+    raise RuntimeError(f"CSV request failed with status {response.status}")
+df = pd.read_csv(StringIO(await response.string()))
+df</textarea>
+      <div class="cell-output" aria-live="polite"></div>
+    </div>
+
+    <section class="text-cell">
+      <p>With the data loaded into <code>df</code>, calculate the average number of shots made at each distance.</p>
+    </section>
+
+    <div class="code-cell">
+      <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
+      <textarea aria-label="Calculate average shots made by distance" spellcheck="false" rows="4">distance = df.columns[2]
+averages = df.groupby(distance)["Shots made"].mean()
+averages</textarea>
+      <div class="cell-output" aria-live="polite"></div>
+    </div>
+
+    <section class="text-cell">
+      <p>See the initials that were entered on the form.</p>
+    </section>
+
+    <div class="code-cell">
+      <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
+      <textarea aria-label="Show unique initials" spellcheck="false" rows="2">print(df["Initials"].unique())</textarea>
+      <div class="cell-output" aria-live="polite"></div>
+    </div>
+
+    <section class="text-cell">
+      <h2>Graphing</h2>
+      <p>Use Plotly Express to make a bar chart from the calculated averages.</p>
+    </section>
+
+    <div class="code-cell">
+      <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
+      <textarea aria-label="Graph average shots made by distance" spellcheck="false" rows="2">px.bar(averages, y="Shots made", title="Average Shots Made at Each Distance")</textarea>
+      <div class="cell-output" aria-live="polite"></div>
+    </div>
+
+    <section class="text-cell">
+      <h2>Filtering</h2>
+      <p>Replace <code>PS43</code> with the initials you used on the form to filter the data to your own shots.</p>
+    </section>
+
+    <div class="code-cell">
+      <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
+      <textarea aria-label="Filter the data by initials" spellcheck="false" rows="4">me = "PS43"
+initials_column = df.columns[1]
+my_data = df[df[initials_column] == me]
+my_data</textarea>
+      <div class="cell-output" aria-live="polite"></div>
+    </div>
+
+    <section class="text-cell">
+      <p>Now make a graph of your own shots. Change the x-axis to the distance column in your dataset if needed.</p>
+    </section>
+
+    <div class="code-cell">
+      <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
+      <textarea aria-label="Graph your own shots" spellcheck="false" rows="2">px.bar(my_data, x=distance, y="Shots made", title=f"Shots made by {me}")</textarea>
+      <div class="cell-output" aria-live="polite"></div>
+    </div>
+
+    <section class="text-cell">
+      <h2>Finished</h2>
+      <p>Use these examples to explore your data and create your own graphs. Visit <a href="https://datadunkers.ca">DataDunkers.ca</a> for more resources.</p>
+    </section>
+
+    <footer>Python, pandas, and Plotly run locally in your browser with Pyodide.</footer>
+  </main>
+
+  <script>
+    const defaultCsvUrl = "https://docs.google.com/spreadsheets/d/1oHcF6kq-aR99WF_nQBK4coU8Bjnw1W-NT7ySC1NNhz8/export?format=csv";
+    const csvInput = document.getElementById("csv-url");
+    const status = document.getElementById("runtime-status");
+    const runButtons = Array.from(document.querySelectorAll(".run-cell"));
+    let pyodide;
+    let outputChunks = [];
+    let errorChunks = [];
+    let isRunning = false;
+
+    csvInput.value = new URLSearchParams(window.location.search).get("csv") || defaultCsvUrl;
+
+    function setStatus(message) {
+      status.textContent = message;
+    }
+
+    function showText(output, text, className) {
+      const pre = document.createElement("pre");
+      pre.textContent = text;
+      if (className) {
+        pre.className = className;
+      }
+      output.appendChild(pre);
+    }
+
+    function releaseProxy(value) {
+      if (value && typeof value.destroy === "function") {
+        value.destroy();
+      }
+    }
+
+    async function applyCsvUrl() {
+      const value = csvInput.value.trim();
+      let parsedUrl;
+      try {
+        parsedUrl = new URL(value);
+      } catch {
+        setStatus("Enter a valid CSV URL.");
+        return;
+      }
+      if (parsedUrl.protocol !== "https:" && parsedUrl.protocol !== "http:") {
+        setStatus("CSV URLs must use HTTP or HTTPS.");
+        return;
+      }
+
+      const pageUrl = new URL(window.location.href);
+      pageUrl.searchParams.set("csv", value);
+      window.history.replaceState(null, "", pageUrl);
+      if (pyodide) {
+        pyodide.globals.set("csv_url", value);
+      }
+      setStatus("CSV URL applied. Run the first code cell to load this dataset.");
+    }
+
+    document.getElementById("apply-url").addEventListener("click", applyCsvUrl);
+
+    async function renderResult(output, result) {
+      if (!pyodide || result === undefined) {
+        return;
+      }
+
+      const renderer = pyodide.globals.get("_dd_render");
+      let renderedJson;
+      try {
+        renderedJson = renderer(result);
+        const jsonText = typeof renderedJson === "string" ? renderedJson : renderedJson.toJs();
+        const rendered = JSON.parse(jsonText);
+        if (rendered.kind === "html") {
+          const container = document.createElement("div");
+          container.innerHTML = rendered.content;
+          output.appendChild(container);
+        } else if (rendered.kind === "plot") {
+          const plot = document.createElement("div");
+          output.appendChild(plot);
+          const figure = JSON.parse(rendered.content);
+          await Plotly.newPlot(plot, figure.data, figure.layout, figure.config);
+        } else if (rendered.kind === "text") {
+          showText(output, rendered.content);
+        }
+      } finally {
+        releaseProxy(renderedJson);
+        releaseProxy(renderer);
+        releaseProxy(result);
+      }
+    }
+
+    async function runCell(cell) {
+      if (!pyodide || isRunning) {
+        return;
+      }
+
+      isRunning = true;
+      runButtons.forEach((button) => { button.disabled = true; });
+      const output = cell.querySelector(".cell-output");
+      output.replaceChildren();
+      outputChunks = [];
+      errorChunks = [];
+      pyodide.setStdout({ batched: (message) => outputChunks.push(message) });
+      pyodide.setStderr({ batched: (message) => errorChunks.push(message) });
+
+      try {
+        const result = await pyodide.runPythonAsync(cell.querySelector("textarea").value);
+        if (outputChunks.length) {
+          showText(output, outputChunks.join("\n"));
+        }
+        await renderResult(output, result);
+        if (errorChunks.length) {
+          showText(output, errorChunks.join("\n"), "error");
+        }
+      } catch (error) {
+        if (outputChunks.length) {
+          showText(output, outputChunks.join("\n"));
+        }
+        showText(output, errorChunks.join("\n") + error, "error");
+      } finally {
+        isRunning = false;
+        runButtons.forEach((button) => { button.disabled = false; });
+      }
+    }
+
+    runButtons.forEach((button) => {
+      button.addEventListener("click", () => runCell(button.closest(".code-cell")));
+    });
+
+    function autoSize(textarea) {
+      textarea.style.height = "auto";
+      textarea.style.height = textarea.scrollHeight + "px";
+    }
+
+    document.querySelectorAll(".code-cell textarea").forEach((textarea) => {
+      textarea.addEventListener("input", () => autoSize(textarea));
+      autoSize(textarea);
+    });
+    window.addEventListener("resize", () => {
+      document.querySelectorAll(".code-cell textarea").forEach(autoSize);
+    });
+
+    async function startPython() {
+      try {
+        setStatus("Loading Python runtime…");
+        pyodide = await loadPyodide();
+        pyodide.globals.set("csv_url", csvInput.value.trim());
+        setStatus("Loading pandas and Plotly…");
+        await pyodide.loadPackage(["pandas", "micropip"]);
+        await pyodide.runPythonAsync("import micropip\nawait micropip.install('plotly')");
+        await pyodide.runPythonAsync(
+          "import json\nimport pandas as pd\nimport plotly.graph_objects as _dd_go\nimport plotly.io as _dd_pio\n" +
+          "_dd_pio.templates['datadunkers'] = _dd_go.layout.Template(_dd_pio.templates['plotly_dark'])\n" +
+          "_dd_pio.templates['datadunkers'].layout.update(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='#0e1726', colorway=['#F58426', '#0076CE', '#4FA8EF', '#FFB36B', '#005A9C'])\n" +
+          "_dd_pio.templates.default = 'datadunkers'\n" +
+          "def _dd_render(value):\n" +
+          "    if value is None:\n" +
+          "        return json.dumps({'kind': 'none', 'content': ''})\n" +
+          "    if isinstance(value, pd.DataFrame):\n" +
+          "        return json.dumps({'kind': 'html', 'content': value.to_html(escape=True, classes='dataframe')})\n" +
+          "    if isinstance(value, pd.Series):\n" +
+          "        return json.dumps({'kind': 'html', 'content': value.to_frame().to_html(escape=True, classes='dataframe')})\n" +
+          "    if isinstance(value, _dd_go.Figure):\n" +
+          "        return json.dumps({'kind': 'plot', 'content': value.to_json()})\n" +
+          "    return json.dumps({'kind': 'text', 'content': repr(value)})"
+        );
+        runButtons.forEach((button) => { button.disabled = false; });
+        document.body.classList.replace("loading", "ready");
+        setStatus("");
+      } catch (error) {
+        setStatus("Could not start Python: " + error);
+      }
+    }
+
+    startPython();
+  </script>
+</body>
+</html>
