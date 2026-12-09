@@ -331,12 +331,12 @@
 
     <div class="code-cell">
       <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
-      <textarea aria-label="Load the CSV dataset" spellcheck="false" rows="8">csv_url = ''
+      <textarea aria-label="Load the CSV dataset" spellcheck="false" rows="8">url = ''
 
 import pandas as pd
 import plotly.express as px
 
-df = pd.read_csv(csv_url)
+df = pd.read_csv(url)
 df</textarea>
       <div class="cell-output" aria-live="polite"></div>
     </div>
@@ -435,7 +435,7 @@ my_data</textarea>
     if (/^https?:\/\//i.test(csvParam)) {
       const pythonString = "'" + csvParam.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/[\r\n]/g, "") + "'";
       const firstCell = document.querySelector(".code-cell textarea");
-      firstCell.value = firstCell.value.replace("csv_url = ''", () => "csv_url = " + pythonString);
+      firstCell.value = firstCell.value.replace("url = ''", () => "url = " + pythonString);
     }
     function setStatus(message) {
       status.textContent = message;

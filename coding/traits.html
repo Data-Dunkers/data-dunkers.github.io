@@ -331,12 +331,12 @@
 
     <div class="code-cell">
       <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
-      <textarea aria-label="Load the CSV dataset" spellcheck="false" rows="10">csv_url = 'https://docs.google.com/spreadsheets/d/1LwaKQr-f231g6uPfRGEbW5dqwK1BcDpsA8v-dVGrGLs/export?format=csv'
+      <textarea aria-label="Load the CSV dataset" spellcheck="false" rows="10">url = 'https://docs.google.com/spreadsheets/d/1LwaKQr-f231g6uPfRGEbW5dqwK1BcDpsA8v-dVGrGLs/export?format=csv'
 
 import pandas as pd
 import plotly.express as px
 
-df = pd.read_csv(csv_url)
+df = pd.read_csv(url)
 
 print(f'There are {df.shape[0]} rows and {df.shape[1]} columns of data\n')
 for column in df.columns:
@@ -500,7 +500,7 @@ numeric_df.corr()</textarea>
     if (/^https?:\/\//i.test(csvParam)) {
       const pythonString = "'" + csvParam.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/[\r\n]/g, "") + "'";
       const firstCell = document.querySelector(".code-cell textarea");
-      firstCell.value = firstCell.value.replace(/^csv_url = .*$/m, () => "csv_url = " + pythonString);
+      firstCell.value = firstCell.value.replace(/^url = .*$/m, () => "url = " + pythonString);
     }
     function setStatus(message) {
       status.textContent = message;
