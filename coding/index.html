@@ -565,6 +565,68 @@ my_data</textarea>
       code.innerHTML = Prism.highlight(textarea.value + "\n", Prism.languages.python, "python");
     }
 
+    const INDENT = "    ";
+
+    function insertText(textarea, text) {
+      textarea.focus();
+      if (!document.execCommand("insertText", false, text)) {
+        textarea.setRangeText(text, textarea.selectionStart, textarea.selectionEnd, "end");
+        textarea.dispatchEvent(new Event("input"));
+      }
+    }
+
+    function handleEditorKey(event) {
+      const textarea = event.target;
+      if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
+
+      if (event.key === "Escape") {
+        textarea.dataset.tabEscape = "true";
+        return;
+      }
+
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        const before = textarea.value.slice(0, textarea.selectionStart);
+        const line = before.slice(before.lastIndexOf("\n") + 1);
+        let indent = line.match(/^[ \t]*/)[0];
+        if (/:\s*(#.*)?$/.test(line) && !/^\s*#/.test(line)) {
+          indent += INDENT;
+        }
+        insertText(textarea, "\n" + indent);
+        return;
+      }
+
+      if (event.key === "Tab") {
+        if (textarea.dataset.tabEscape) {
+          return;
+        }
+        event.preventDefault();
+        const { selectionStart: start, selectionEnd: end, value } = textarea;
+        const lineStart = value.lastIndexOf("\n", start - 1) + 1;
+
+        if (event.shiftKey) {
+          const lead = value.slice(lineStart).match(/^( {1,4}|\t)/);
+          if (lead) {
+            textarea.setSelectionRange(lineStart, lineStart + lead[0].length);
+            insertText(textarea, "");
+            const shifted = Math.max(lineStart, start - lead[0].length);
+            textarea.setSelectionRange(shifted, shifted);
+          }
+        } else if (start === end) {
+          insertText(textarea, INDENT.slice(0, INDENT.length - ((start - lineStart) % INDENT.length)));
+        } else {
+          const blockEnd = value.indexOf("\n", end - (value[end - 1] === "\n" ? 1 : 0));
+          const stop = blockEnd === -1 ? value.length : blockEnd;
+          textarea.setSelectionRange(lineStart, stop);
+          const indented = value.slice(lineStart, stop).replace(/^/gm, INDENT);
+          insertText(textarea, indented);
+          textarea.setSelectionRange(lineStart, lineStart + indented.length);
+        }
+      }
+    }
+
     document.querySelectorAll(".code-cell textarea").forEach((textarea) => {
       const editor = document.createElement("div");
       editor.className = "editor";
@@ -574,6 +636,8 @@ my_data</textarea>
       textarea.replaceWith(editor);
       editor.append(pre, textarea);
 
+      textarea.addEventListener("keydown", handleEditorKey);
+      textarea.addEventListener("blur", () => delete textarea.dataset.tabEscape);
       textarea.addEventListener("input", () => {
         highlight(textarea);
         autoSize(textarea);
