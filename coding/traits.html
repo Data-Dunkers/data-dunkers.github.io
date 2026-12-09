@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore Data Dunkers traits data with Python, pandas, and Plotly Express.">
+  <title>Data Dunkers - Traits Analysis</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --blue: #0076ce;
+      --blue-light: #4fa8ef;
+      --orange: #f58426;
+      --orange-dark: #d96b0f;
+      --bg: #0a111d;
+      --panel: #121c2e;
+      --panel-alt: #0e1726;
+      --border: #263752;
+      --text: #e6edf7;
+      --muted: #9fb0c7;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      font-synthesis: none;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      line-height: 1.6;
+      background: var(--bg);
+      transition: background 0.6s ease;
+    }
+
+    body.loading {
+      --bg: #000;
+      --panel: #0b0b0b;
+      --panel-alt: #050505;
+      --border: #222;
+      --blue: #3a3a3a;
+      --blue-light: #8a8a8a;
+      --orange: #555;
+      --text: #b5b5b5;
+      --muted: #777;
+    }
+
+    header,
+    .text-cell,
+    .code-cell,
+    textarea,
+    button {
+      transition: background-color 0.6s ease, border-color 0.6s ease, color 0.6s ease;
+    }
+
+    main {
+      width: min(940px, calc(100% - 32px));
+      margin: 32px auto 64px;
+    }
+
+    header,
+    .text-cell {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px 26px;
+      margin: 16px 0;
+    }
+
+    header {
+      border-top: 5px solid var(--orange);
+    }
+
+    h1,
+    h2 {
+      color: #fff;
+    }
+
+    code {
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--panel-alt);
+      color: var(--orange);
+    }
+
+    h1,
+    h2,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 8px;
+      font-size: clamp(1.7rem, 5vw, 2.4rem);
+    }
+
+    h2 {
+      margin-bottom: 8px;
+      font-size: 1.25rem;
+    }
+
+    a {
+      color: var(--blue-light);
+    }
+
+    a:hover {
+      color: var(--orange);
+    }
+
+    textarea:focus-visible {
+      outline: 2px solid var(--orange);
+      outline-offset: -2px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 6px;
+      padding: 10px 15px;
+      color: #fff;
+      background: var(--blue);
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--orange);
+      color: #111;
+    }
+
+    button:disabled {
+      cursor: wait;
+      opacity: 0.55;
+    }
+
+    #runtime-status {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    #runtime-status {
+      min-height: 1.5em;
+      color: var(--orange);
+      font-weight: 600;
+    }
+
+    .code-cell {
+      overflow: hidden;
+      margin: 16px 0 24px;
+      border: 1px solid var(--blue);
+      border-radius: 10px;
+      background: var(--panel-alt);
+    }
+
+    .cell-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .cell-toolbar button {
+      padding: 6px 12px;
+    }
+
+    .editor {
+      position: relative;
+      display: grid;
+      background: var(--panel-alt);
+    }
+
+    .editor pre,
+    textarea {
+      grid-area: 1 / 1;
+      display: block;
+      width: 100%;
+      min-height: 100px;
+      margin: 0;
+      padding: 14px;
+      border: 0;
+      font: 0.94rem/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+      tab-size: 4;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+      word-break: normal;
+    }
+
+    .editor pre {
+      overflow: hidden;
+      color: var(--text);
+      pointer-events: none;
+    }
+
+    .editor pre code {
+      padding: 0;
+      border-radius: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+    }
+
+    textarea {
+      position: relative;
+      resize: none;
+      overflow: hidden;
+      outline: 0;
+      background: transparent;
+      color: transparent;
+      caret-color: var(--text);
+    }
+
+    textarea::selection {
+      background: rgba(0, 118, 206, 0.45);
+    }
+
+    .token.comment { color: #6f829c; font-style: italic; }
+    .token.string,
+    .token.triple-quoted-string,
+    .token.f-string { color: #ffb36b; }
+    .token.keyword,
+    .token.boolean,
+    .token.none { color: #f58426; font-weight: 600; }
+    .token.builtin,
+    .token.class-name { color: #4fa8ef; }
+    .token.function { color: #6cc4ff; }
+    .token.number { color: #ffd08a; }
+    .token.decorator { color: #4fa8ef; }
+    .token.operator,
+    .token.punctuation { color: #aab8cc; }
+    .token.interpolation .token.punctuation { color: #f58426; }
+
+    body.loading .token { color: inherit; font-weight: inherit; font-style: inherit; }
+
+    .cell-output {
+      min-height: 12px;
+      overflow-x: auto;
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .cell-output:empty {
+      display: none;
+    }
+
+    .cell-output pre {
+      margin: 0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: 0.9rem/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    .cell-output .error {
+      color: #ff7b72;
+    }
+
+    .cell-output .dataframe {
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    .cell-output .dataframe th,
+    .cell-output .dataframe td {
+      padding: 6px 9px;
+      border: 1px solid var(--border);
+      text-align: right;
+    }
+
+    .cell-output .dataframe th {
+      background: var(--panel);
+      color: var(--blue-light);
+    }
+
+    footer {
+      padding: 18px 4px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (max-width: 600px) {
+      main {
+        width: min(100% - 20px, 940px);
+        margin-top: 12px;
+      }
+
+      header,
+      .text-cell {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body class="loading">
+  <main>
+    <header>
+      <h1>Data Dunkers Analysis - Traits</h1>
+      <p>Explore your traits data with Python, pandas, and Plotly.</p>
+      <p id="runtime-status" role="status" aria-live="polite">Starting Python…</p>
+    </header>
+
+    <section class="text-cell">
+      <p>This notebook analyzes data collected with the Data Dunkers traits form. The first step is to import the collected data. Run each code cell with its button. You can edit the code, and variables from earlier cells stay available to later cells.</p>
+    </section>
+
+    <div class="code-cell">
+      <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
+      <textarea aria-label="Load the CSV dataset" spellcheck="false" rows="10">csv_url = 'https://docs.google.com/spreadsheets/d/1LwaKQr-f231g6uPfRGEbW5dqwK1BcDpsA8v-dVGrGLs/export?format=csv'
+
+import pandas as pd
+import plotly.express as px
+
+df = pd.read_csv(csv_url)
+
+print(f'There are {df.shape[0]} rows and {df.shape[1]} columns of data\n')
+for column in df.columns:
+    print(column)</textarea>
+      <div class="cell-output" aria-live="polite"></div>
+    </div>
+
+    <section class="text-cell">
+      <h2>Filtering and Sorting</h2>
+      <p>In the code cell below, change the line <code>me = 'DD43'</code> to your initials and number. For example, <code>me = 'PS43'</code>.</p>
+      <p>Then run the cell to <strong>filter</strong> the data to show just your row.</p>
+    </section>
+
+    <div class="code-cell">
+      <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
+      <textarea aria-label="Filter the data by initials" spellcheck="false" rows="3">me = 'DD43'
+
+df[ df['Initials'] == me ]</textarea>
+      <div class="cell-output" aria-live="polite"></div>
+    </div>
+
+    <section class="text-cell">
+      <p>You can also run the next cell to see all of the initials that were entered on the form.</p>
+    </section>
+
+    <div class="code-cell">
+      <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
+      <textarea aria-label="Show unique initials" spellcheck="false" rows="2">print(df['Initials'].unique())</textarea>
+      <div class="cell-output" aria-live="polite"></div>
+    </div>
+
+    <section class="text-cell">
+      <p>Run the following code cell to <strong>sort</strong> the values by the last column and display the top <strong>10</strong>.</p>
+    </section>
+
+    <div class="code-cell">
+      <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
+      <textarea aria-label="Sort by the last column" spellcheck="false" rows="3">print(f'Sorting by: {df.columns[-1]}')
+
+df.sort_values(by=df.columns[-1], ascending=False).head(10)</textarea>
+      <div class="cell-output" aria-live="polite"></div>
+    </div>
+
+    <section class="text-cell">
+      <p>To display a list of the available columns, run the following code cell.</p>
+    </section>
+
+    <div class="code-cell">
+      <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
+      <textarea aria-label="List the columns" spellcheck="false" rows="2">df.columns</textarea>
+      <div class="cell-output" aria-live="polite"></div>
+    </div>
+
+    <section class="text-cell">
+      <h3>Your Turn</h3>
+      <p>In the code cell below, edit the code to sort by one of the columns. You need to paste in the exact column title, for example <code>df.sort_values(by='Height (cm)', ascending=False)</code></p>
+    </section>
+
+    <div class="code-cell">
+      <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
+      <textarea aria-label="Sort by a column of your choice" spellcheck="false" rows="2">df.sort_values(by='', ascending=False)</textarea>
+      <div class="cell-output" aria-live="polite"></div>
+    </div>
+
+    <section class="text-cell">
+      <h2>Graphing</h2>
+      <h3>Scatterplot</h3>
+      <p>We can create a scatterplot from two data columns.</p>
+      <p><em>You may need to change the column titles if these are not available in your data set.</em></p>
+    </section>
+
+    <div class="code-cell">
+      <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
+      <textarea aria-label="Scatterplot" spellcheck="false" rows="2">px.scatter(df, x='Height (cm)', y='Wingspan (cm)')</textarea>
+      <div class="cell-output" aria-live="polite"></div>
+    </div>
+
+    <section class="text-cell">
+      <p>You can also add a <code>title</code> and a <code>trendline</code>.</p>
+    </section>
+
+    <div class="code-cell">
+      <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
+      <textarea aria-label="Scatterplot with trendline" spellcheck="false" rows="2">px.scatter(df, x='Height (cm)', y='Wingspan (cm)', title='Wingspan vs Height', trendline='ols')</textarea>
+      <div class="cell-output" aria-live="polite"></div>
+    </div>
+
+    <section class="text-cell">
+      <h3>Bar Charts and Histograms</h3>
+      <p>A bar chart works in a similar way.</p>
+    </section>
+
+    <div class="code-cell">
+      <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
+      <textarea aria-label="Bar chart" spellcheck="false" rows="2">px.bar(df, x='Timestamp', y='Height (cm)', title='Height Over Time')</textarea>
+      <div class="cell-output" aria-live="polite"></div>
+    </div>
+
+    <div class="code-cell">
+      <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
+      <textarea aria-label="Histogram" spellcheck="false" rows="2">px.histogram(df, x='Handedness', title='Handedness')</textarea>
+      <div class="cell-output" aria-live="polite"></div>
+    </div>
+
+    <section class="text-cell">
+      <h3>Your Turn</h3>
+      <p>Try creating a graph in the code cell below.</p>
+    </section>
+
+    <div class="code-cell">
+      <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
+      <textarea aria-label="Create your own graph" spellcheck="false" rows="2"></textarea>
+      <div class="cell-output" aria-live="polite"></div>
+    </div>
+
+    <section class="text-cell">
+      <h2>Correlation Map</h2>
+      <p>We can also create a correlation map to see how the numeric variables are related. Higher numbers mean they are more closely correlated.</p>
+    </section>
+
+    <div class="code-cell">
+      <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
+      <textarea aria-label="Correlation table" spellcheck="false" rows="3">numeric_df = df.select_dtypes(include=['number'])
+numeric_df.corr()</textarea>
+      <div class="cell-output" aria-live="polite"></div>
+    </div>
+
+    <section class="text-cell">
+      <p>You can also add <a href="https://matplotlib.org/stable/gallery/color/colormap_reference.html">colors</a> and number formatting to the correlation map.</p>
+    </section>
+
+    <div class="code-cell">
+      <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
+      <textarea aria-label="Styled correlation table" spellcheck="false" rows="2">numeric_df.corr().style.background_gradient(cmap='cividis').format(precision=3)</textarea>
+      <div class="cell-output" aria-live="polite"></div>
+    </div>
+
+    <section class="text-cell">
+      <h3>Your Turn</h3>
+      <p>Is there anything surprising about the correlation map? Write your answer in your own notes.</p>
+    </section>
+
+    <section class="text-cell">
+      <h2>The End</h2>
+      <p>Congratulations, you have completed this notebook. Hopefully you can use these examples to create your own graphs.</p>
+      <p>Check out other resources at <a href="https://datadunkers.ca">DataDunkers.ca</a>. You can also try <a href="https://chart.misterhay.com">chart.misterhay.com</a> for generating graphs and Python code.</p>
+    </section>
+
+    <footer>Python, pandas, and Plotly run locally in your browser with Pyodide.</footer>
+  </main>
+
+  <script>
+    const status = document.getElementById("runtime-status");
+    const runButtons = Array.from(document.querySelectorAll(".run-cell"));
+    let pyodide;
+    let outputChunks = [];
+    let errorChunks = [];
+    let isRunning = false;
+
+    const csvParam = (new URLSearchParams(window.location.search).get("csv") || "").trim();
+    if (/^https?:\/\//i.test(csvParam)) {
+      const pythonString = "'" + csvParam.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/[\r\n]/g, "") + "'";
+      const firstCell = document.querySelector(".code-cell textarea");
+      firstCell.value = firstCell.value.replace(/^csv_url = .*$/m, () => "csv_url = " + pythonString);
+    }
+    function setStatus(message) {
+      status.textContent = message;
+    }
+
+    function showText(output, text, className) {
+      const pre = document.createElement("pre");
+      pre.textContent = text;
+      if (className) {
+        pre.className = className;
+      }
+      output.appendChild(pre);
+    }
+
+    function releaseProxy(value) {
+      if (value && typeof value.destroy === "function") {
+        value.destroy();
+      }
+    }
+
+    async function renderResult(output, result) {
+      if (!pyodide || result === undefined) {
+        return;
+      }
+
+      const renderer = pyodide.globals.get("_dd_render");
+      let renderedJson;
+      try {
+        renderedJson = renderer(result);
+        const jsonText = typeof renderedJson === "string" ? renderedJson : renderedJson.toJs();
+        const rendered = JSON.parse(jsonText);
+        if (rendered.kind === "html") {
+          const container = document.createElement("div");
+          container.innerHTML = rendered.content;
+          output.appendChild(container);
+        } else if (rendered.kind === "plot") {
+          const plot = document.createElement("div");
+          output.appendChild(plot);
+          const figure = JSON.parse(rendered.content);
+          await Plotly.newPlot(plot, figure.data, figure.layout, figure.config);
+        } else if (rendered.kind === "text") {
+          showText(output, rendered.content);
+        }
+      } finally {
+        releaseProxy(renderedJson);
+        releaseProxy(renderer);
+        releaseProxy(result);
+      }
+    }
+
+    async function runCell(cell) {
+      if (!pyodide || isRunning) {
+        return;
+      }
+
+      isRunning = true;
+      runButtons.forEach((button) => { button.disabled = true; });
+      const output = cell.querySelector(".cell-output");
+      output.replaceChildren();
+      outputChunks = [];
+      errorChunks = [];
+      pyodide.setStdout({ batched: (message) => outputChunks.push(message) });
+      pyodide.setStderr({ batched: (message) => errorChunks.push(message) });
+
+      try {
+        const result = await pyodide.runPythonAsync(cell.querySelector("textarea").value);
+        if (outputChunks.length) {
+          showText(output, outputChunks.join("\n"));
+        }
+        await renderResult(output, result);
+        if (errorChunks.length) {
+          showText(output, errorChunks.join("\n"), "error");
+        }
+      } catch (error) {
+        if (outputChunks.length) {
+          showText(output, outputChunks.join("\n"));
+        }
+        showText(output, errorChunks.join("\n") + error, "error");
+      } finally {
+        isRunning = false;
+        runButtons.forEach((button) => { button.disabled = false; });
+      }
+    }
+
+    runButtons.forEach((button) => {
+      button.addEventListener("click", () => runCell(button.closest(".code-cell")));
+    });
+
+    function autoSize(textarea) {
+      textarea.style.height = "auto";
+      textarea.style.height = textarea.scrollHeight + "px";
+    }
+
+    function highlight(textarea) {
+      const code = textarea.parentElement.querySelector("code");
+      code.innerHTML = Prism.highlight(textarea.value + "\n", Prism.languages.python, "python");
+    }
+
+    const INDENT = "    ";
+
+    function insertText(textarea, text) {
+      textarea.focus();
+      if (!document.execCommand("insertText", false, text)) {
+        textarea.setRangeText(text, textarea.selectionStart, textarea.selectionEnd, "end");
+        textarea.dispatchEvent(new Event("input"));
+      }
+    }
+
+    function handleEditorKey(event) {
+      const textarea = event.target;
+      if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
+
+      if (event.key === "Escape") {
+        textarea.dataset.tabEscape = "true";
+        return;
+      }
+
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        const before = textarea.value.slice(0, textarea.selectionStart);
+        const line = before.slice(before.lastIndexOf("\n") + 1);
+        let indent = line.match(/^[ \t]*/)[0];
+        if (/:\s*(#.*)?$/.test(line) && !/^\s*#/.test(line)) {
+          indent += INDENT;
+        }
+        insertText(textarea, "\n" + indent);
+        return;
+      }
+
+      if (event.key === "Tab") {
+        if (textarea.dataset.tabEscape) {
+          return;
+        }
+        event.preventDefault();
+        const { selectionStart: start, selectionEnd: end, value } = textarea;
+        const lineStart = value.lastIndexOf("\n", start - 1) + 1;
+
+        if (event.shiftKey) {
+          const lead = value.slice(lineStart).match(/^( {1,4}|\t)/);
+          if (lead) {
+            textarea.setSelectionRange(lineStart, lineStart + lead[0].length);
+            insertText(textarea, "");
+            const shifted = Math.max(lineStart, start - lead[0].length);
+            textarea.setSelectionRange(shifted, shifted);
+          }
+        } else if (start === end) {
+          insertText(textarea, INDENT.slice(0, INDENT.length - ((start - lineStart) % INDENT.length)));
+        } else {
+          const blockEnd = value.indexOf("\n", end - (value[end - 1] === "\n" ? 1 : 0));
+          const stop = blockEnd === -1 ? value.length : blockEnd;
+          textarea.setSelectionRange(lineStart, stop);
+          const indented = value.slice(lineStart, stop).replace(/^/gm, INDENT);
+          insertText(textarea, indented);
+          textarea.setSelectionRange(lineStart, lineStart + indented.length);
+        }
+      }
+    }
+
+    document.querySelectorAll(".code-cell textarea").forEach((textarea) => {
+      const editor = document.createElement("div");
+      editor.className = "editor";
+      const pre = document.createElement("pre");
+      pre.setAttribute("aria-hidden", "true");
+      pre.appendChild(document.createElement("code"));
+      textarea.replaceWith(editor);
+      editor.append(pre, textarea);
+
+      textarea.addEventListener("keydown", handleEditorKey);
+      textarea.addEventListener("blur", () => delete textarea.dataset.tabEscape);
+      textarea.addEventListener("input", () => {
+        highlight(textarea);
+        autoSize(textarea);
+      });
+      highlight(textarea);
+      autoSize(textarea);
+    });
+    window.addEventListener("resize", () => {
+      document.querySelectorAll(".code-cell textarea").forEach(autoSize);
+    });
+
+    async function startPython() {
+      try {
+        setStatus("Loading Python runtime…");
+        pyodide = await loadPyodide();
+        setStatus("Loading pandas and Plotly…");
+        await pyodide.loadPackage(["pandas", "micropip", "pyodide-http", "statsmodels", "jinja2", "matplotlib"]);
+        await pyodide.runPythonAsync("import micropip\nawait micropip.install('plotly')");
+        await pyodide.runPythonAsync(
+          "import pyodide_http\npyodide_http.patch_all()\nfrom pyodide.http import pyfetch\nfrom io import StringIO\n" +
+          "import json\nimport pandas as pd\nfrom pandas.io.formats.style import Styler as _dd_Styler\nimport plotly.graph_objects as _dd_go\nimport plotly.io as _dd_pio\n" +
+          "_dd_pio.templates['datadunkers'] = _dd_go.layout.Template(_dd_pio.templates['plotly_dark'])\n" +
+          "_dd_pio.templates['datadunkers'].layout.update(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='#0e1726', colorway=['#F58426', '#0076CE', '#4FA8EF', '#FFB36B', '#005A9C'])\n" +
+          "_dd_pio.templates.default = 'datadunkers'\n" +
+          "def _dd_table(frame):\n" +
+          "    rows = 10 if len(frame) > 12 else None\n" +
+          "    return frame.to_html(escape=True, classes='dataframe', max_rows=rows, show_dimensions='truncate')\n" +
+          "def _dd_render(value):\n" +
+          "    if value is None:\n" +
+          "        return json.dumps({'kind': 'none', 'content': ''})\n" +
+          "    if isinstance(value, pd.DataFrame):\n" +
+          "        return json.dumps({'kind': 'html', 'content': _dd_table(value)})\n" +
+          "    if isinstance(value, _dd_Styler):\n" +
+          "        return json.dumps({'kind': 'html', 'content': value.to_html()})\n" +
+          "    if isinstance(value, pd.Series):\n" +
+          "        return json.dumps({'kind': 'html', 'content': _dd_table(value.to_frame())})\n" +
+          "    if isinstance(value, _dd_go.Figure):\n" +
+          "        return json.dumps({'kind': 'plot', 'content': value.to_json()})\n" +
+          "    return json.dumps({'kind': 'text', 'content': repr(value)})"
+        );
+        runButtons.forEach((button) => { button.disabled = false; });
+        document.body.classList.replace("loading", "ready");
+        setStatus("");
+      } catch (error) {
+        setStatus("Could not start Python: " + error);
+      }
+    }
+
+    startPython();
+  </script>
+</body>
+</html>
