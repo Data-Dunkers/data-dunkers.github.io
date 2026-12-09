@@ -355,13 +355,8 @@
       <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
       <textarea aria-label="Load the CSV dataset" spellcheck="false" rows="8">import pandas as pd
 import plotly.express as px
-from pyodide.http import pyfetch
-from io import StringIO
 
-response = await pyfetch(csv_url)
-if not response.ok:
-    raise RuntimeError(f"CSV request failed with status {response.status}")
-df = pd.read_csv(StringIO(await response.string()))
+df = pd.read_csv(csv_url)
 df</textarea>
       <div class="cell-output" aria-live="polite"></div>
     </div>
@@ -655,9 +650,10 @@ my_data</textarea>
         pyodide = await loadPyodide();
         pyodide.globals.set("csv_url", csvInput.value.trim());
         setStatus("Loading pandas and Plotly…");
-        await pyodide.loadPackage(["pandas", "micropip"]);
+        await pyodide.loadPackage(["pandas", "micropip", "pyodide-http"]);
         await pyodide.runPythonAsync("import micropip\nawait micropip.install('plotly')");
         await pyodide.runPythonAsync(
+          "import pyodide_http\npyodide_http.patch_all()\nfrom pyodide.http import pyfetch\nfrom io import StringIO\n" +
           "import json\nimport pandas as pd\nimport plotly.graph_objects as _dd_go\nimport plotly.io as _dd_pio\n" +
           "_dd_pio.templates['datadunkers'] = _dd_go.layout.Template(_dd_pio.templates['plotly_dark'])\n" +
           "_dd_pio.templates['datadunkers'].layout.update(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='#0e1726', colorway=['#F58426', '#0076CE', '#4FA8EF', '#FFB36B', '#005A9C'])\n" +
