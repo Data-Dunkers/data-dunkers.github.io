@@ -139,6 +139,19 @@
       opacity: 0.55;
     }
 
+    .run-all {
+      background: var(--blue);
+      flex-shrink: 0;
+      white-space: nowrap;
+      font-size: 0.9rem;
+      padding: 6px 12px;
+    }
+
+    .run-all:hover:not(:disabled) {
+      background: var(--orange);
+      color: #111;
+    }
+
     #runtime-status {
       margin: 8px 0 0;
       color: var(--muted);
@@ -310,7 +323,10 @@
     </header>
 
     <section class="text-cell">
-      <p>This notebook analyzes data collected with the Data Dunkers shot form. Run each code cell with its button. You can edit the code, and variables from earlier cells stay available to later cells.</p>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+        <p style="margin: 0; flex: 1; min-width: 300px;">This notebook analyzes data collected with the Data Dunkers shot form. Run each code cell with its button. You can edit the code, and variables from earlier cells stay available to later cells.</p>
+        <button type="button" class="run-all" id="run-all-btn">Run All</button>
+      </div>
     </section>
 
     <div class="code-cell">
@@ -507,6 +523,18 @@ my_data</textarea>
     runButtons.forEach((button) => {
       button.addEventListener("click", () => runCell(button.closest(".code-cell")));
     });
+
+    async function runAllCells() {
+      const cells = Array.from(document.querySelectorAll(".code-cell"));
+      for (const cell of cells) {
+        await runCell(cell);
+      }
+    }
+
+    const runAllBtn = document.getElementById("run-all-btn");
+    if (runAllBtn) {
+      runAllBtn.addEventListener("click", () => runAllCells());
+    }
 
     function autoSize(textarea) {
       textarea.style.height = "auto";
