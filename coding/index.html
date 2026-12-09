@@ -598,13 +598,16 @@ my_data</textarea>
           "_dd_pio.templates['datadunkers'] = _dd_go.layout.Template(_dd_pio.templates['plotly_dark'])\n" +
           "_dd_pio.templates['datadunkers'].layout.update(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='#0e1726', colorway=['#F58426', '#0076CE', '#4FA8EF', '#FFB36B', '#005A9C'])\n" +
           "_dd_pio.templates.default = 'datadunkers'\n" +
+          "def _dd_table(frame):\n" +
+          "    rows = 10 if len(frame) > 12 else None\n" +
+          "    return frame.to_html(escape=True, classes='dataframe', max_rows=rows, show_dimensions='truncate')\n" +
           "def _dd_render(value):\n" +
           "    if value is None:\n" +
           "        return json.dumps({'kind': 'none', 'content': ''})\n" +
           "    if isinstance(value, pd.DataFrame):\n" +
-          "        return json.dumps({'kind': 'html', 'content': value.to_html(escape=True, classes='dataframe')})\n" +
+          "        return json.dumps({'kind': 'html', 'content': _dd_table(value)})\n" +
           "    if isinstance(value, pd.Series):\n" +
-          "        return json.dumps({'kind': 'html', 'content': value.to_frame().to_html(escape=True, classes='dataframe')})\n" +
+          "        return json.dumps({'kind': 'html', 'content': _dd_table(value.to_frame())})\n" +
           "    if isinstance(value, _dd_go.Figure):\n" +
           "        return json.dumps({'kind': 'plot', 'content': value.to_json()})\n" +
           "    return json.dumps({'kind': 'text', 'content': repr(value)})"
