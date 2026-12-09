@@ -530,6 +530,14 @@ my_data</textarea>
 
     function handleEditorKey(event) {
       const textarea = event.target;
+      
+      if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault();
+        const cell = textarea.closest(".code-cell");
+        runCell(cell);
+        return;
+      }
+      
       if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey) {
         return;
       }

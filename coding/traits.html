@@ -459,17 +459,17 @@ numeric_df.corr()</textarea>
     </div>
 
     <section class="text-cell">
-      <h3>Your Turn</h3>
-      <p>Is there anything surprising about the correlation map? Write your answer in your own notes.</p>
+      <h2>Your Turn</h2>
+      <p>Use these examples to explore your data and create your own graphs.</p>
     </section>
 
-    <section class="text-cell">
-      <h2>The End</h2>
-      <p>Congratulations, you have completed this notebook. Hopefully you can use these examples to create your own graphs.</p>
-      <p>Check out other resources at <a href="https://datadunkers.ca">DataDunkers.ca</a>. You can also try <a href="https://chart.misterhay.com">chart.misterhay.com</a> for generating graphs and Python code.</p>
-    </section>
+    <div class="code-cell">
+      <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
+      <textarea aria-label="Your turn" spellcheck="false" rows="2"></textarea>
+      <div class="cell-output" aria-live="polite"></div>
+    </div>
 
-    <footer>Python, pandas, and Plotly run locally in your browser with Pyodide.</footer>
+    <footer><a href="https://datadunkers.ca">DataDunkers.ca</a></footer>
   </main>
 
   <script>
@@ -595,6 +595,14 @@ numeric_df.corr()</textarea>
 
     function handleEditorKey(event) {
       const textarea = event.target;
+      
+      if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault();
+        const cell = textarea.closest(".code-cell");
+        runCell(cell);
+        return;
+      }
+      
       if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey) {
         return;
       }
