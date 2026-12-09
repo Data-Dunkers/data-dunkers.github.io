@@ -6,6 +6,8 @@
   <meta name="description" content="Explore Data Dunkers shot data with Python, pandas, and Plotly Express.">
   <title>Data Dunkers - Shots Analysis</title>
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
   <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
   <style>
     :root {
@@ -200,20 +202,73 @@
       padding: 6px 12px;
     }
 
+    .editor {
+      position: relative;
+      display: grid;
+      background: var(--panel-alt);
+    }
+
+    .editor pre,
     textarea {
+      grid-area: 1 / 1;
       display: block;
       width: 100%;
       min-height: 100px;
+      margin: 0;
       padding: 14px;
-      resize: none;
-      overflow: hidden;
       border: 0;
-      outline: 0;
-      background: var(--panel-alt);
-      color: var(--text);
       font: 0.94rem/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
       tab-size: 4;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+      word-break: normal;
     }
+
+    .editor pre {
+      overflow: hidden;
+      color: var(--text);
+      pointer-events: none;
+    }
+
+    .editor pre code {
+      padding: 0;
+      border-radius: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+    }
+
+    textarea {
+      position: relative;
+      resize: none;
+      overflow: hidden;
+      outline: 0;
+      background: transparent;
+      color: transparent;
+      caret-color: var(--text);
+    }
+
+    textarea::selection {
+      background: rgba(0, 118, 206, 0.45);
+    }
+
+    .token.comment { color: #6f829c; font-style: italic; }
+    .token.string,
+    .token.triple-quoted-string,
+    .token.f-string { color: #ffb36b; }
+    .token.keyword,
+    .token.boolean,
+    .token.none { color: #f58426; font-weight: 600; }
+    .token.builtin,
+    .token.class-name { color: #4fa8ef; }
+    .token.function { color: #6cc4ff; }
+    .token.number { color: #ffd08a; }
+    .token.decorator { color: #4fa8ef; }
+    .token.operator,
+    .token.punctuation { color: #aab8cc; }
+    .token.interpolation .token.punctuation { color: #f58426; }
+
+    body.loading .token { color: inherit; font-weight: inherit; font-style: inherit; }
 
     .cell-output {
       min-height: 12px;
@@ -505,8 +560,25 @@ my_data</textarea>
       textarea.style.height = textarea.scrollHeight + "px";
     }
 
+    function highlight(textarea) {
+      const code = textarea.parentElement.querySelector("code");
+      code.innerHTML = Prism.highlight(textarea.value + "\n", Prism.languages.python, "python");
+    }
+
     document.querySelectorAll(".code-cell textarea").forEach((textarea) => {
-      textarea.addEventListener("input", () => autoSize(textarea));
+      const editor = document.createElement("div");
+      editor.className = "editor";
+      const pre = document.createElement("pre");
+      pre.setAttribute("aria-hidden", "true");
+      pre.appendChild(document.createElement("code"));
+      textarea.replaceWith(editor);
+      editor.append(pre, textarea);
+
+      textarea.addEventListener("input", () => {
+        highlight(textarea);
+        autoSize(textarea);
+      });
+      highlight(textarea);
       autoSize(textarea);
     });
     window.addEventListener("resize", () => {
