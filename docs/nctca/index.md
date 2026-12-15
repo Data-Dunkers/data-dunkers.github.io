@@ -1,3 +1,8 @@
+---
+layout: default
+title: Data Dunkers at NCTCA
+---
+
 # Data Dunkers at The North Central Teachers Convention Association
 
 * [Data Labyrinth](https://labyrinth.datadunkers.ca/mini-basketball/)

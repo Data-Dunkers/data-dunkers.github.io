@@ -1,3 +1,8 @@
+---
+layout: default
+title: Data Dunkers for Students
+---
+
 # Data Dunkers for Students
 
 ## Data Science Activities

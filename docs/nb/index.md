@@ -1,3 +1,8 @@
+---
+layout: default
+title: Data Dunkers in New Brunswick
+---
+
 # Data Dunkers in New Brunswick
 
 * [Data Labyrinth](https://labyrinth.datadunkers.ca/mini-basketball/)

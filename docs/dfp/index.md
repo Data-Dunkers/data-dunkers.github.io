@@ -1,3 +1,8 @@
+---
+layout: default
+title: Data Dunkers at CBE - DFP
+---
+
 # Data Dunkers at CBE - DFP
 
 ## Data Collection: Shots

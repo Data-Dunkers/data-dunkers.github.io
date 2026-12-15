@@ -1,3 +1,8 @@
+---
+layout: default
+title: Data Dunkers at W.P. Wagner
+---
+
 # Data Dunkers at W.P. Wagner
 
 ## Data Science Activities

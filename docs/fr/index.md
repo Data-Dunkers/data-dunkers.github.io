@@ -1,3 +1,9 @@
+---
+layout: default
+title: Data Dunkers
+lang: fr
+---
+
 # Data Dunkers
 
 ## Activités de science des données
