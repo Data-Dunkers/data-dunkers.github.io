@@ -430,6 +430,26 @@ df.sort_values(by=df.columns[-1], ascending=False).head(10)</textarea>
     </div>
 
     <section class="text-cell">
+      <h3>Statistics</h3>
+      <p>You can calculate statistics for any column using functions like: 
+        <ul>
+          <li><code>.mean()</code></li>
+          <li><code>.median()</code></li>
+          <li><code>.mode()</code></li>
+          <li><code>.sum()</code></li>
+          <li><code>.std()</code></li>
+          <li><code>.max()</code></li>
+          <li><code>.min()</code></li>
+        </ul>
+    </section>
+
+    <div class="code-cell">
+      <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
+      <textarea aria-label="Calculate statistics for a column" spellcheck="false" rows="3">df['Height (cm)'].mean()</textarea>
+      <div class="cell-output" aria-live="polite"></div>
+    </div>
+
+    <section class="text-cell">
       <h2>Graphing</h2>
       <h3>Scatterplot</h3>
       <p>We can create a scatterplot from two data columns.</p>
