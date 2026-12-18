@@ -347,7 +347,7 @@ df</textarea>
 
     <div class="code-cell">
       <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
-      <textarea aria-label="Show unique initials" spellcheck="false" rows="2">print(df["Initials"].unique())</textarea>
+      <textarea aria-label="Show unique initials" spellcheck="false" rows="2">print(df['Initials'].unique())</textarea>
       <div class="cell-output" aria-live="polite"></div>
     </div>
 
@@ -357,8 +357,23 @@ df</textarea>
 
     <div class="code-cell">
       <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
-      <textarea aria-label="Loop through initials" spellcheck="false" rows="4">for initial in df["Initials"].unique():
+      <textarea aria-label="Loop through initials" spellcheck="false" rows="4">for initial in df['Initials'].unique():
     print(initial, len(df[df['Initials'] == initial]))</textarea>
+      <div class="cell-output" aria-live="polite"></div>
+    </div>
+
+    <section class="text-cell">
+      <p>Part of data cleaning is fixing values that we entered incorrectly. If any initials need to be changed, you can use this cell.</p>
+    </section>
+
+    <div class="code-cell">
+      <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
+      <textarea aria-label="Fix initials" spellcheck="false" rows="4">df['Initials'] = df['Initials'].replace("Ps 43": "PS43")
+
+df['Initials'] = df['Initials'].str.upper() # convert to uppercase
+
+df['Initials'].unique()
+      </textarea>
       <div class="cell-output" aria-live="polite"></div>
     </div>
 
@@ -369,7 +384,7 @@ df</textarea>
      <div class="code-cell">
       <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
       <textarea aria-label="Calculate average shots made by distance" spellcheck="false" rows="4">distance = df.columns[2]
-averages = df.groupby(distance)["Shots made"].mean()
+averages = df.groupby(distance)['Shots made'].mean()
 averages</textarea>
       <div class="cell-output" aria-live="polite"></div>
     </div>   
@@ -381,7 +396,7 @@ averages</textarea>
 
     <div class="code-cell">
       <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
-      <textarea aria-label="Graph average shots made by distance" spellcheck="false" rows="2">px.bar(averages, y="Shots made", title="Average Shots Made at Each Distance")</textarea>
+      <textarea aria-label="Graph average shots made by distance" spellcheck="false" rows="2">px.bar(averages, y='Shots made', title='Average Shots Made at Each Distance')</textarea>
       <div class="cell-output" aria-live="polite"></div>
     </div>
 
@@ -392,7 +407,7 @@ averages</textarea>
 
     <div class="code-cell">
       <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
-      <textarea aria-label="Filter the data by initials" spellcheck="false" rows="4">me = "PS43"
+      <textarea aria-label="Filter the data by initials" spellcheck="false" rows="4">me = 'PS43'
 initials_column = df.columns[1]
 my_data = df[df[initials_column] == me]
 my_data</textarea>
@@ -405,13 +420,13 @@ my_data</textarea>
 
     <div class="code-cell">
       <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
-      <textarea aria-label="Graph your own shots" spellcheck="false" rows="2">px.bar(my_data, x=distance, y="Shots made", title=f"Shots made by {me}")</textarea>
+      <textarea aria-label="Graph your own shots" spellcheck="false" rows="2">px.bar(my_data, x=distance, y='Shots made', title=f'Shots made by {me}')</textarea>
       <div class="cell-output" aria-live="polite"></div>
     </div>
 
     <section class="text-cell">
       <h2>Your Turn</h2>
-      <p>Use these examples to explore your data and create your own graphs. Visit <a href="https://datadunkers.ca">DataDunkers.ca</a> for more resources.</p>
+      <p>Use these examples to explore your data and create your own graphs.</p>
     </section>
 
     <div class="code-cell">
@@ -420,7 +435,7 @@ my_data</textarea>
       <div class="cell-output" aria-live="polite"></div>
     </div>
 
-    <footer><a href="https://datadunkers.ca">DataDunkers.ca</a></footer>
+    <footer>Visit <a href="https://datadunkers.ca">DataDunkers.ca</a> for more resources.</footer>
   </main>
 
   <script>

@@ -331,7 +331,7 @@
 
     <div class="code-cell">
       <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
-      <textarea aria-label="Load the CSV dataset" spellcheck="false" rows="10">url = 'https://docs.google.com/spreadsheets/d/1LwaKQr-f231g6uPfRGEbW5dqwK1BcDpsA8v-dVGrGLs/export?format=csv'
+      <textarea aria-label="Load the CSV dataset" spellcheck="false" rows="10">url = ''
 
 import pandas as pd
 import plotly.express as px
@@ -339,13 +339,39 @@ import plotly.express as px
 df = pd.read_csv(url)
 
 print(f'There are {df.shape[0]} rows and {df.shape[1]} columns of data\n')
-for column in df.columns:
-    print(column)</textarea>
+print('We have data from:')
+df['Initials'].unique()</textarea>
       <div class="cell-output" aria-live="polite"></div>
     </div>
 
     <section class="text-cell">
-      <h2>Filtering and Sorting</h2>
+      <h2>Data Cleaning</h2>
+      <p>If any initials need to be changed, you can use this cell.</p>
+    </section>
+
+    <div class="code-cell">
+      <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
+      <textarea aria-label="Fix initials" spellcheck="false" rows="4">df['Initials's] = df['Initials'].replace('Ps 43': 'PS43')
+
+df['Initials'] = df['Initials'].str.upper() # convert to uppercase
+
+df['Initials'].unique()
+      </textarea>
+      <div class="cell-output" aria-live="polite"></div>
+    </div>
+
+    <section class="text-cell">
+      <p>To see the data, run the following cell.</p>
+    </section>
+
+    <div class="code-cell">
+      <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
+      <textarea aria-label="Display dataframe" spellcheck="false" rows="4">df</textarea>
+      <div class="cell-output" aria-live="polite"></div>
+    </div>
+
+    <section class="text-cell">
+      <h2>Filtering</h2>
       <p>In the code cell below, change the line <code>me = 'DD43'</code> to your initials and number. For example, <code>me = 'PS43'</code>.</p>
       <p>Then run the cell to <strong>filter</strong> the data to show just your row.</p>
     </section>
@@ -359,16 +385,18 @@ df[ df['Initials'] == me ]</textarea>
     </div>
 
     <section class="text-cell">
-      <p>You can also run the next cell to see all of the initials that were entered on the form.</p>
+      <p>You can change individual values in the dataset using this cell.</p>
     </section>
 
     <div class="code-cell">
       <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
-      <textarea aria-label="Show unique initials" spellcheck="false" rows="2">print(df['Initials'].unique())</textarea>
+      <textarea aria-label="Change a value in the dataset" spellcheck="false" rows="4">df.loc[df['Initials'] == 'PS43', 'Height (cm)'] = 206
+df.loc[df['Initials'] == 'PS43', 'Height (cm)']</textarea>
       <div class="cell-output" aria-live="polite"></div>
     </div>
 
     <section class="text-cell">
+      <h2>Sorting</h2>
       <p>Run the following code cell to <strong>sort</strong> the values by the last column and display the top <strong>10</strong>.</p>
     </section>
 
@@ -425,8 +453,7 @@ df.sort_values(by=df.columns[-1], ascending=False).head(10)</textarea>
     </div>
 
     <section class="text-cell">
-      <h3>Bar Charts and Histograms</h3>
-      <p>A bar chart works in a similar way.</p>
+      <h3>Bar Charts</h3>
     </section>
 
     <div class="code-cell">
@@ -434,6 +461,10 @@ df.sort_values(by=df.columns[-1], ascending=False).head(10)</textarea>
       <textarea aria-label="Bar chart" spellcheck="false" rows="2">px.bar(df, x='Timestamp', y='Height (cm)', title='Height Over Time')</textarea>
       <div class="cell-output" aria-live="polite"></div>
     </div>
+
+    <section class="text-cell">
+      <h3>Histograms</h3>
+    </section>
 
     <div class="code-cell">
       <div class="cell-toolbar"><span>Python</span><button type="button" class="run-cell" disabled>Run</button></div>
@@ -476,7 +507,7 @@ numeric_df.corr()</textarea>
 
     <section class="text-cell">
       <h2>Your Turn</h2>
-      <p>Use these examples to explore your data and create your own graphs.</p>
+      <p>Use these examples to explore the data and create your own graphs.</p>
     </section>
 
     <div class="code-cell">
@@ -485,7 +516,7 @@ numeric_df.corr()</textarea>
       <div class="cell-output" aria-live="polite"></div>
     </div>
 
-    <footer><a href="https://datadunkers.ca">DataDunkers.ca</a></footer>
+    <footer>Visit <a href="https://datadunkers.ca">DataDunkers.ca</a> for more resources.</footer>
   </main>
 
   <script>
